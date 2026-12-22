@@ -1,0 +1,16 @@
+# Build output
+.gradle/
+build/
+*.apk
+*.aab
+
+# Your own settings and keys: never publish these
+local.properties
+*.keystore
+*.jks
+
+# Editors and systems
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

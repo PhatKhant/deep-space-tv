@@ -1,0 +1,10 @@
+carina.jpg|Cosmic Cliffs, Carina Nebula|NASA, ESA, CSA, STScI
+orion.jpg|Chaos at the Heart of Orion|NASA/JPL-Caltech/STScI
+saturn.jpg|Saturn, from Cassini|NASA/JPL/Space Science Institute
+pillars.jpg|Pillars of Creation, in infrared|NASA, ESA, Hubble Heritage Team (STScI/AURA)
+milkyway.jpg|The Milky Way Center Aglow with Dust|NASA/JPL-Caltech
+mystic.jpg|Mystic Mountain|NASA, ESA, M. Livio, Hubble 20th Anniversary Team (STScI)
+helix.jpg|The Helix Nebula|NASA/JPL-Caltech
+spiral.jpg|Spiral Galaxy|ESA/Hubble & NASA, D. Calzetti (CC BY 4.0)
+crab.jpg|The Crab Nebula|NASA/ESA/JPL/Arizona State Univ.
+lagoon.jpg|Heart of the Lagoon Nebula|NASA, ESA

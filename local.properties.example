@@ -1,0 +1,10 @@
+# Copy this file to local.properties, which Git ignores, and fill it in.
+
+# Where the Android SDK is (Android Studio writes this line for you).
+# sdk.dir=/path/to/Android/Sdk
+
+# Where the weather is for. Leave these out and the weather stays hidden.
+# Two decimal places are plenty: that is within about a kilometre.
+weather.place=Greenwich
+weather.latitude=51.48
+weather.longitude=0.00
