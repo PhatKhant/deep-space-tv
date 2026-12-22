@@ -1,17 +1,19 @@
 # Deep Space
 
 A home screen and screensaver for Android TV. Your apps orbit a clock in front of slowly changing NASA
-pictures.
+pictures, or in one of six drawn themes.
 
 [![The home screen: apps in orbit around the clock, with the weather at the top left](docs/tour.jpg)](docs/tour.mp4)
 
 **[Watch the narrated tour](docs/tour.mp4)** (3 min 51 s, with captions). If GitHub doesn't play it, download it from that page.
+It was made before the themes, so it still shows a Settings button where Themes is now.
 
 ## What it does
 
 ![The clock with four apps in orbit around it](docs/home.jpg)
 
 - **Orbits:** apps circle the clock on three rings, each at its own speed. They slow down while you choose.
+- **Themes:** seven looks, changed with one button: see below.
 - **Backgrounds:** ten NASA pictures that drift closer and fade into each other.
 - **Weather:** temperature, conditions, today's maximum and minimum, and wind, from Open-Meteo.
 - **Network button:** shows Wi-Fi, Ethernet or Offline, and changes by itself.
@@ -26,13 +28,38 @@ pictures.
 No adverts, no tracking and no accounts. The app goes online only for the weather, and only if you set a
 location.
 
+## Themes
+
+Press Up for the Themes button, then OK to go through them. A theme changes only how things look: the apps keep
+moving and every button does the same job. The screensaver follows the theme, and your choice is remembered.
+
+![Black & White, Prism, 3D Glasses, Blueprint, Radar and Neon](docs/themes.jpg)
+
+| Theme | Look |
+|---|---|
+| Deep Space | The NASA pictures |
+| Black & White | High contrast: everything outlined in white on black |
+| Prism | Black & White with its white split into red, green and blue, and a glow |
+| 3D Glasses | For red and blue (or red and cyan) glasses: the top is behind the screen and the bottom in front |
+| Blueprint | Pale blue lines on a navy grid |
+| Radar | Green lines and a turning sweep |
+| Neon | Colour icons over a moving grid |
+
+Only Deep Space uses the pictures. In the other themes the screensaver is a turning planet drawn in lines. The
+split in Prism and the depth in 3D Glasses both grow evenly from the top of the screen to the bottom.
+
+For 3D Glasses, wear the **red lens over your left eye**; the other way round, near and far swap. Prism and
+3D Glasses need Android 12: on older versions they look like Black & White.
+
 ## The remote
 
 | Button | What it does |
 |---|---|
 | Right / Left | Moves out from the clock through the apps / back in |
-| Up / Down | Settings / network |
+| Up / Down | Themes / network |
 | OK | Opens what is selected |
+| OK on Themes | Changes to the next theme |
+| Hold OK on Themes | Opens the TV's settings |
 | OK on the clock | Opens the inputs list |
 | Hold OK on an app | Opens its information page, where it can be uninstalled |
 | Back or Home | Returns to the clock |
@@ -97,6 +124,8 @@ the TV may have none to go back to.
 |---|---|
 | Which apps come first | `FIRST` in `AppItem.java` |
 | The size and speed of the orbits | the constants at the top of `OrbitView.java` |
+| The themes | `Theme.java`: the order, colours and names |
+| How strong the colour split and the 3D are | `FULL` in `LensLayout.java` |
 | The pictures | `app/src/main/assets/space` and `planets`: add a 16:9 JPEG and a line to `captions.txt` (`file\|title\|credit`), then update the count in `PicturesTest.java` |
 | How long the screensaver shows each picture | `SHOW_MS` in `SpaceDream.java` |
 

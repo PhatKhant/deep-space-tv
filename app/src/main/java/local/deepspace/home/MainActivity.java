@@ -13,7 +13,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.widget.FrameLayout;
+import android.view.View;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -27,9 +27,11 @@ public class MainActivity extends Activity {
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private SlideshowView slides;
     private OrbitView orbits;
+    private LensLayout root;
     private NetworkWatcher network;
     private Weather.Feed weather;
-    private boolean okDown;
+    private Theme theme;
+    private boolean okDown, started;
 
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { loadApps(); }
@@ -41,7 +43,8 @@ public class MainActivity extends Activity {
         slides = new SlideshowView(this, "space/", 40_000, false, orbits::setSlide);
         network = new NetworkWatcher(this, orbits::setNetwork);
         weather = new Weather.Feed(this, orbits::setWeather);
-        FrameLayout root = new FrameLayout(this);
+        root = new LensLayout(this);
+        applyTheme(ThemeStore.load(this));
         root.addView(slides);
         root.addView(orbits);
         setContentView(root);
@@ -66,11 +69,23 @@ public class MainActivity extends Activity {
         super.onStart();
         network.start();
         weather.start();
-        slides.start();
+        started = true;
+        if (theme.photos) slides.start();
         orbits.start();
     }
 
+    /** Changes the look only: the orbits keep turning and the cursor stays where it is. */
+    private void applyTheme(Theme theme) {
+        this.theme = theme;
+        orbits.setTheme(theme);
+        root.setTheme(theme);
+        slides.setVisibility(theme.photos ? View.VISIBLE : View.GONE);
+        if (!theme.photos) slides.stop();
+        else if (started) slides.start();
+    }
+
     @Override protected void onStop() {
+        started = false;
         slides.stop();
         orbits.stop();
         network.stop();
@@ -115,6 +130,9 @@ public class MainActivity extends Activity {
                 } else if (down && okDown && e.isLongPress() && orbits.selected() != null && !orbits.menuOpen()) {
                     okDown = false; // held: the app's own page, where it can be uninstalled
                     appInfo(orbits.selected());
+                } else if (down && okDown && e.isLongPress() && orbits.cursor() == Orbits.THEMES && !orbits.menuOpen()) {
+                    okDown = false; // held: the TV's settings, which have no button of their own
+                    openSettings(new Intent(Settings.ACTION_SETTINGS));
                 } else if (!down && okDown) {
                     okDown = false;
                     if (!e.isCanceled()) press();
@@ -137,7 +155,10 @@ public class MainActivity extends Activity {
         }
         AppItem app = orbits.selected();
         if (app != null) open(app.launchIntent());
-        else if (orbits.cursor() == Orbits.SETTINGS) openSettings(new Intent(Settings.ACTION_SETTINGS));
+        else if (orbits.cursor() == Orbits.THEMES) {
+            applyTheme(theme.next());
+            ThemeStore.save(this, theme);
+        }
         else if (orbits.cursor() == Orbits.WIFI) openSettings(new Intent(Settings.ACTION_WIFI_SETTINGS));
         else orbits.openMenu(inputs());
     }

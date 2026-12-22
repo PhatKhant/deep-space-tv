@@ -38,13 +38,15 @@ final class AppItem {
 
     final String label;
     final ComponentName component;
-    final Bitmap planet;
+    /** The icon as a small planet, and its line drawing for the outline themes. */
+    final Bitmap planet, outline;
     final int colour;
 
-    private AppItem(String label, ComponentName component, Bitmap planet, int colour) {
+    private AppItem(String label, ComponentName component, Bitmap planet, Bitmap outline, int colour) {
         this.label = label;
         this.component = component;
         this.planet = planet;
+        this.outline = outline;
         this.colour = colour;
     }
 
@@ -64,9 +66,10 @@ final class AppItem {
         for (ResolveInfo info : pm.queryIntentActivities(query, 0)) {
             String pkg = info.activityInfo.packageName;
             if (!seen.add(pkg)) continue;
-            Bitmap icon = planet(info.activityInfo.loadIcon(pm));
+            Bitmap icon = disc(info.activityInfo.loadIcon(pm)), lines = outline(icon);
+            shade(icon);
             items.add(new AppItem(String.valueOf(info.activityInfo.applicationInfo.loadLabel(pm)),
-                    new ComponentName(pkg, info.activityInfo.name), icon, average(icon)));
+                    new ComponentName(pkg, info.activityInfo.name), icon, lines, average(icon)));
         }
         items.sort((a, b) -> {
             int x = rank(a), y = rank(b);
@@ -80,14 +83,13 @@ final class AppItem {
         return i < 0 ? FIRST.size() : i;
     }
 
-    private static Bitmap planet(Drawable icon) {
+    /** The icon, cut to a circle. */
+    private static Bitmap disc(Drawable icon) {
         Bitmap bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bitmap);
         float r = SIZE / 2f;
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Path disc = new Path();
         disc.addCircle(r, r, r - 2, Path.Direction.CW);
-        c.save();
         c.clipPath(disc);
         c.drawColor(0xFF111A30);
         if (icon instanceof AdaptiveIconDrawable) {
@@ -108,17 +110,42 @@ final class AppItem {
             icon.setBounds(in, in, SIZE - in, SIZE - in);
             icon.draw(c);
         }
+        return bitmap;
+    }
+
+    /** The edges between the icon's colours, as a mask to draw in any colour. */
+    private static Bitmap outline(Bitmap icon) {
+        int[] in = new int[SIZE * SIZE], out = new int[SIZE * SIZE];
+        icon.getPixels(in, 0, SIZE, 0, 0, SIZE, SIZE);
+        float r = SIZE / 2f;
+        for (int y = 2; y < SIZE - 2; y++) {
+            for (int x = 2; x < SIZE - 2; x++) {
+                if (Math.hypot(x - r, y - r) > r - 7) continue; // the rim is drawn separately
+                int i = y * SIZE + x, most = 0;
+                for (int shift = 0; shift <= 16; shift += 8) {
+                    int across = (in[i + 2] >> shift & 255) - (in[i - 2] >> shift & 255);
+                    int down = (in[i + 2 * SIZE] >> shift & 255) - (in[i - 2 * SIZE] >> shift & 255);
+                    most = Math.max(most, Math.abs(across) + Math.abs(down));
+                }
+                out[i] = Math.max(0, Math.min(255, (most - 45) * 4)) << 24;
+            }
+        }
+        return Bitmap.createBitmap(out, SIZE, SIZE, Bitmap.Config.ARGB_8888).extractAlpha();
+    }
+
+    private static void shade(Bitmap bitmap) {
+        Canvas c = new Canvas(bitmap);
+        float r = SIZE / 2f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         // Shade the far side, as if lit from the upper left.
         p.setShader(new RadialGradient(r * .72f, r * .62f, r * 1.5f,
                 new int[] {0x26FFFFFF, 0x00000000, 0x8C000010}, new float[] {0, .5f, 1}, Shader.TileMode.CLAMP));
-        c.drawPaint(p);
-        c.restore();
+        c.drawCircle(r, r, r - 2, p);
         p.setShader(null);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(3);
         p.setColor(0x59FFFFFF);
         c.drawCircle(r, r, r - 2.5f, p);
-        return bitmap;
     }
 
     /** A bright version of the icon's average colour, for its glow. */

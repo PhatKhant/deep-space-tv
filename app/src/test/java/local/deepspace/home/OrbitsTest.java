@@ -33,10 +33,10 @@ public class OrbitsTest {
     }
 
     @Test public void upAndDownReachThePillsAndReturn() {
-        assertEquals(Orbits.SETTINGS, Orbits.vertical(3, true, 3));
-        assertEquals(3, Orbits.vertical(Orbits.SETTINGS, false, 3));
+        assertEquals(Orbits.THEMES, Orbits.vertical(3, true, 3));
+        assertEquals(3, Orbits.vertical(Orbits.THEMES, false, 3));
         assertEquals(Orbits.WIFI, Orbits.vertical(Orbits.CENTRE, false, Orbits.CENTRE));
         assertEquals(Orbits.CENTRE, Orbits.vertical(Orbits.WIFI, true, Orbits.CENTRE));
-        assertEquals(Orbits.SETTINGS, Orbits.vertical(Orbits.SETTINGS, true, 3));
+        assertEquals(Orbits.THEMES, Orbits.vertical(Orbits.THEMES, true, 3));
     }
 }

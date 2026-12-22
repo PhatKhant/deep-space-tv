@@ -14,9 +14,6 @@
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
         </intent>
         <intent>
-            <action android:name="android.settings.SETTINGS" />
-        </intent>
-        <intent>
             <action android:name="android.settings.WIFI_SETTINGS" />
         </intent>
         <package android:name="com.sony.dtv.tvx" />

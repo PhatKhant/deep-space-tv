@@ -9,15 +9,15 @@ import android.text.TextPaint;
 import android.text.format.DateFormat;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.FrameLayout;
 
 import java.util.Date;
 
-/** The screensaver: NASA pictures of the solar system's planets, a new one every two minutes. */
+/** The screensaver: NASA pictures of the planets, or a drawn planet in the plain themes. A new one every two minutes. */
 public class SpaceDream extends DreamService {
     private static final long SHOW_MS = 120_000;
 
-    private SlideshowView slides;
+    private SlideshowView slides; // one of these two, depending on the theme
+    private GlobeView globe;
     private Info info;
     private Weather.Feed weather;
 
@@ -25,31 +25,34 @@ public class SpaceDream extends DreamService {
         super.onAttachedToWindow();
         setInteractive(true); // so Left and Right can skip; every other button still wakes the TV
         setFullscreen(true);
-        info = new Info(this);
-        slides = new SlideshowView(this, "planets/", SHOW_MS, true, info::setSlide);
+        Theme theme = ThemeStore.load(this);
+        info = new Info(this, theme);
+        if (theme.photos) slides = new SlideshowView(this, "planets/", SHOW_MS, true, info::setSlide);
+        else globe = new GlobeView(this, theme, SHOW_MS, () -> info.setSlide("", ""));
         weather = new Weather.Feed(this, info::setWeather);
-        FrameLayout root = new FrameLayout(this);
-        root.addView(slides);
+        LensLayout root = new LensLayout(this);
+        root.setTheme(theme);
+        root.addView(slides != null ? slides : globe);
         root.addView(info);
         setContentView(root);
     }
 
     @Override public void onDreamingStarted() {
         super.onDreamingStarted();
-        slides.start();
+        if (slides != null) slides.start(); else globe.start();
         weather.start();
         info.tick();
     }
 
     @Override public void onDreamingStopped() {
-        slides.stop();
+        if (slides != null) slides.stop(); else globe.stop();
         weather.stop();
         info.removeCallbacks(info.ticker);
         super.onDreamingStopped();
     }
 
     @Override public void onDetachedFromWindow() {
-        slides.release();
+        if (slides != null) slides.release(); else globe.stop();
         weather.release();
         super.onDetachedFromWindow();
     }
@@ -58,7 +61,9 @@ public class SpaceDream extends DreamService {
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) slides.next();
+                if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                    if (slides != null) slides.next(); else globe.next();
+                }
                 return true;
             case KeyEvent.KEYCODE_VOLUME_UP:
             case KeyEvent.KEYCODE_VOLUME_DOWN:
@@ -77,11 +82,17 @@ public class SpaceDream extends DreamService {
         private final WeatherIcon icon = new WeatherIcon();
         private final Typeface thin = Typeface.create("sans-serif-thin", Typeface.NORMAL);
         private final Typeface light = Typeface.create("sans-serif-light", Typeface.NORMAL);
+        private final Typeface medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        private final Theme theme;
         private String title = "", credit = "";
         private Weather weather;
         private boolean swapped;
 
-        Info(Context context) { super(context); }
+        Info(Context context, Theme theme) {
+            super(context);
+            this.theme = theme;
+            icon.setTheme(theme);
+        }
 
         void tick() {
             invalidate();
@@ -106,7 +117,7 @@ public class SpaceDream extends DreamService {
             text.setTextSize(px);
             text.setColor(colour);
             text.setTextAlign(right ? Paint.Align.RIGHT : Paint.Align.LEFT);
-            text.setShadowLayer(12, 0, 1, 0xF2000000);
+            if (theme.photos) text.setShadowLayer(12, 0, 1, 0xF2000000);
         }
 
         @Override protected void onDraw(Canvas c) {
@@ -119,13 +130,14 @@ public class SpaceDream extends DreamService {
             c.drawText(credit, captionX, 1012, text);
 
             String time = DateFormat.getTimeFormat(getContext()).format(new Date());
-            label(thin, 84, 0xF2FFFFFF, swapped);
-            text.setFakeBoldText(true);
-            c.drawText(time, clockX, weather == null ? 1012 : 964, text);
+            label(theme.outline ? medium : thin, 84, theme.photos ? 0xF2FFFFFF : theme.ink, swapped);
+            text.setFakeBoldText(!theme.outline);
+            float clockY = weather == null ? 1012 : 964;
+            if (theme.outline) OrbitView.hollow(c, time, clockX, clockY, text, 2.4f); else c.drawText(time, clockX, clockY, text);
             text.setFakeBoldText(false);
             if (weather == null) return;
             String line = weather.temperature + "°  " + Weather.describe(weather.code, weather.day);
-            label(light, 30, 0xE6FFFFFF, swapped);
+            label(light, 30, theme.photos ? 0xE6FFFFFF : theme.ink, swapped);
             float w = text.measureText(line);
             c.drawText(line, swapped ? clockX : clockX + 54, 1012, text);
             icon.draw(c, weather.code, weather.day, swapped ? clockX - w - 34 : clockX + 20, 1002, 20);

@@ -3,7 +3,7 @@ package local.deepspace.home;
 /** Which app sits on which orbit, and where the cursor goes. Plain Java, so it can be unit tested. */
 final class Orbits {
     static final int CENTRE = -1;
-    static final int SETTINGS = -2;
+    static final int THEMES = -2;
     static final int WIFI = -3;
 
     private Orbits() {}
@@ -24,10 +24,10 @@ final class Orbits {
         return next;
     }
 
-    /** Up goes to Settings and Down to Wi-Fi; the opposite key goes back to where the cursor was. */
+    /** Up goes to Themes and Down to Wi-Fi; the opposite key goes back to where the cursor was. */
     static int vertical(int cursor, boolean up, int before) {
-        if (cursor == SETTINGS) return up ? SETTINGS : before;
+        if (cursor == THEMES) return up ? THEMES : before;
         if (cursor == WIFI) return up ? before : WIFI;
-        return up ? SETTINGS : WIFI;
+        return up ? THEMES : WIFI;
     }
 }
